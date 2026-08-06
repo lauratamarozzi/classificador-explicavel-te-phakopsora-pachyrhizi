@@ -1,3 +1,4 @@
+```mermaid
 flowchart TD
     %% Definição de Estilos
     classDef dados fill:#2d3436,stroke:#636e72,color:#fff,stroke-width:2px;
@@ -81,3 +82,4 @@ flowchart TD
         
         E8 --> M1 & M2 & M3
     end
+```

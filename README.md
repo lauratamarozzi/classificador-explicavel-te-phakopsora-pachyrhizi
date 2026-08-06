@@ -49,10 +49,6 @@ ic-analise-dados-ferrugem-asiatica/
     │   ├── vulcao_fisher.png
     │   ├── distribuicao_pvalores.png
     │   └── top20_kmers_candidato_forte.png
-    └── machine_learning/
-        ├── ml_manual/                    ← Resultados do Random Forest
-        ├── ml_deep/                      ← Resultados da CNN 1D
-        └── comparacao/                   ← Relatório comparativo
 ```
 
 ---

@@ -43,7 +43,7 @@ Os gráficos correspondentes estão em `resultados/graficos/` (sufixos `_k15`, `
 
 ## Como executar
 
-Dependências: `pip install -r requirements.txt`.
+Python 3.13. Dependências: `pip install -r requirements.txt` (scikit-learn fixado em 1.7.2, versão usada no TCC).
 Executar a partir da raiz do repositório, nesta ordem:
 
 ```
@@ -60,6 +60,12 @@ Os arquivos de entrada esperados são `dados_originais/K8108_TEs_anotados.fa` e 
 As etapas 7 e 8 dependem do Geno-FE (Marcos Vinicius Pretti Dias), que não faz parte deste repositório.
 Para executá-las, copie a pasta `laboratorio/` para a raiz do Geno-FE (onde estão `core/`, `background/` e `layers/`), gere as features com `core/run_pipeline.py` e rode `python laboratorio/classificador_random_forest.py`.
 
+## Reprodutibilidade
+
+Com os dados originais, as etapas 1 a 6 regeneram exatamente os arquivos usados no TCC: FASTAs limpos, regiões, FASTAs balanceados, `kmers_completo_k15.csv` (620.481 k-mers), contagens do teste de Fisher (433.725 significativos e 426.609 candidatos fortes) e prevalência.
+O Random Forest, executado com scikit-learn 1.7.2 sobre a matriz de atributos do Geno-FE do TCC, reproduz as métricas de cada uma das 5 repetições (sementes 42 a 46) e as importâncias dos atributos.
+Os resultados de k=15 usam o controle completo (15.288 sequências); os de k=20 e k=30 foram gerados com o controle balanceado (`CONTROLE_BALANCEADO = True` em `subtracao_grafos_v3.py`).
+
 ## Estrutura
 
 ```
@@ -70,7 +76,7 @@ resultados/prevalencia_kmers_interesse.csv
 relatorios/             relatórios gerados pelos scripts
 ```
 
-Os arquivos `.csv.gz` abrem diretamente com `pandas.read_csv`. Os CSVs do teste de Fisher usam `;` como separador.
+Os arquivos `.csv.gz` abrem diretamente com `pandas.read_csv`.
 
 ## Dados
 

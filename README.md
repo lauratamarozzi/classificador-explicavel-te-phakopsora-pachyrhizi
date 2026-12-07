@@ -1,311 +1,77 @@
-# Caracterização de Elementos de Transposição de *Phakopsora pachyrhizi*
+# Classificador explicável de elementos de transposição de *Phakopsora pachyrhizi*
 
-**Iniciação Científica — Bacharelado em Ciência da Computação**  
-Universidade Estadual de Londrina (UEL) — Departamento de Computação
+Código e resultados do Trabalho de Conclusão de Curso "Caracterização de elementos de transposição do fungo *Phakopsora pachyrhizi*" (Ciência da Computação, Universidade Estadual de Londrina).
+Autora: Laura Tamarozzi. Orientador: Prof. Dr. Daniel dos Santos Kaster.
 
-**Autora:** Laura Tamarozzi  
-**Orientador:** Prof. Dr. Daniel dos Santos Kaster  
-**Co-orientadores:** Prof. Dr. Fabrício Martins Lopes · Prof. Dr. Matheus Henrique Pimenta Zanon  
-**Colaboradora externa:** Dra. Francismar C. Marcelino-Guimarães (Embrapa Soja)
+O trabalho compara elementos de transposição (TEs) com genes não TE (controle) do isolado K8108, identifica k-mers diferenciais com subtração de frequências relativas e teste exato de Fisher com correção por FDR, e treina um Random Forest sobre atributos extraídos pelo Geno-FE.
+O resultado reportado no TCC é acurácia balanceada de 97,70 ± 0,28 (média e desvio padrão de 5 repetições).
 
----
+## Etapas e scripts
 
-## Objetivo
+Os scripts ficam em `laboratorio/` e seguem a ordem da Tabela 4 do TCC.
 
-Caracterizar computacionalmente os Elementos de Transposição (TEs) do isolado K8108 de *Phakopsora pachyrhizi* (agente da ferrugem asiática da soja) por meio de análise de k-mers, seleção estatística de atributos e classificação supervisionada comparativa (Random Forest vs. CNN 1D).
+| Etapa | Script | Função |
+|---|---|---|
+| 1 | `analise_exploratoria/limpeza/limpar_dados.py` | Filtra os TEs por família e tamanho e seleciona os genes não TE |
+| 2 | `analise_exploratoria/dividir_tes_regioes.py` | Divide cada TE em cabeça, meio e fim |
+| 3 | `analise_exploratoria/balancear_volume_te.py` | Junta os fragmentos de TE (5.871) e subamostra o controle até o volume dos TEs |
+| 4 | `analise_exploratoria/subtracao_grafos_v3.py` | Subtração bidirecional de frequências relativas de k-mers (k=15) |
+| 5 | `analise_exploratoria/analisar_prevalencia_kmers.py` | Prevalência de k-mers de interesse nos TEs |
+| 6 | `analise_exploratoria/teste_fisher_fdr.py` | Teste exato de Fisher com FDR de Benjamini-Hochberg |
+| 7 | `extracao_persistente.py` | Extração de atributos com background e k-mers persistidos |
+| 8 | `classificador_random_forest.py` | Random Forest, 300 árvores, `class_weight="balanced"`, divisão 70/15/15, seeds 42 a 46 |
 
----
+`common.py` e `graficos_classificador.py` são módulos de apoio das etapas 7 e 8.
 
-## Estrutura do Projeto
+## Controle completo e controle balanceado
+
+Os resultados do TCC (k=15, 620.481 k-mers testados) usam o controle completo, `K8108_genes_nao_TEs.fasta` (15.288 sequências).
+Em `subtracao_grafos_v3.py`, a opção `CONTROLE_BALANCEADO = False` seleciona esse arquivo.
+O controle balanceado (9.601 sequências, mesmo volume em pb dos TEs, seed 42), gerado na etapa 3, foi usado nas execuções exploratórias com k=20 e k=30.
+
+## Escolha de k=15
+
+Foram executados também k=20 e k=30. Quanto maior o k, mais específica fica cada sequência e menor a quantidade de informação aproveitável, o que justifica a escolha de k=15.
+
+| k | k-mers em `kmers_completo_k{k}.csv.gz` | Controle usado |
+|---|---|---|
+| 15 | 620.481 | completo |
+| 20 | 474.228 | balanceado |
+| 30 | 420.497 | balanceado |
+
+Os gráficos correspondentes estão em `resultados/graficos/` (sufixos `_k15`, `_k20` e `_k30`).
+
+## Como executar
+
+Dependências: `pip install -r requirements.txt`.
+Executar a partir da raiz do repositório, nesta ordem:
 
 ```
-ic-analise-dados-ferrugem-asiatica/
-│
-├── dados_limpos/
-│   ├── K8108_TEs_limpos.fasta            ← TEs brutos (anotados pelo REPET/LTRharvest)
-│   ├── K8108_genes_nao_TEs.fasta         ← Controle (genes não-TE)
-│   └── balanceado/
-│       └── K8108_TEs_balanceado.fasta    ← TEs com volume em pb igual ao Controle
-│
-├── scripts/
-│   ├── data_processing/                  ← Pipeline de k-mers e estatística
-│   │   ├── dividir_tes_regioes.py
-│   │   ├── balancear_volume_te.py
-│   │   ├── subtracao_grafos_v3.py
-│   │   ├── analisar_prevalencia_kmers.py
-│   │   └── teste_fisher_fdr.py
-│   │
-│   └── machine_learning/                 ← Classificação supervisionada
-│       └── comparacao_manual_vs_deep.py
-│
-└── resultados/
-    ├── excel/
-    │   └── features_kmers_v3_bidirecional.xlsx
-    ├── csv/
-    │   ├── kmers_completo_k15.csv
-    │   ├── teste_fisher_resultados.csv
-    │   └── teste_fisher_candidatos_fortes.csv
-    ├── graficos/
-    │   ├── vulcao_fisher.png
-    │   ├── distribuicao_pvalores.png
-    │   └── top20_kmers_candidato_forte.png
+python laboratorio/analise_exploratoria/limpeza/limpar_dados.py
+python laboratorio/analise_exploratoria/dividir_tes_regioes.py
+python laboratorio/analise_exploratoria/balancear_volume_te.py
+python laboratorio/analise_exploratoria/subtracao_grafos_v3.py
+python laboratorio/analise_exploratoria/analisar_prevalencia_kmers.py
+python laboratorio/analise_exploratoria/teste_fisher_fdr.py
 ```
 
----
+Os arquivos de entrada esperados são `dados_originais/K8108_TEs_anotados.fa` e `dados_originais/K8108_nao_TEs_genes.fna`.
 
-## ⚙️ Instalação
+As etapas 7 e 8 dependem do Geno-FE (Marcos Vinicius Pretti Dias), que não faz parte deste repositório.
+Para executá-las, copie a pasta `laboratorio/` para a raiz do Geno-FE (onde estão `core/`, `background/` e `layers/`), gere as features com `core/run_pipeline.py` e rode `python laboratorio/classificador_random_forest.py`.
 
-### Requisitos
-- Python 3.11+
-- ~2 GB de RAM livres (para o pipeline de k-mers)
-- ~4 GB de RAM livres (para o pipeline de ML)
+## Estrutura
 
-### Dependências
-
-```bash
-pip install biopython pandas numpy matplotlib scikit-learn tensorflow rich openpyxl scipy
+```
+laboratorio/            scripts do TCC
+resultados/csv/         k-mers (k=15, 20 e 30) e resultados do teste de Fisher, em .csv.gz
+resultados/graficos/    gráficos da subtração de k-mers e do teste de Fisher
+resultados/prevalencia_kmers_interesse.csv
+relatorios/             relatórios gerados pelos scripts
 ```
 
----
+Os arquivos `.csv.gz` abrem diretamente com `pandas.read_csv`. Os CSVs do teste de Fisher usam `;` como separador.
 
-## 🚀 Como Rodar — Ordem de Execução
+## Dados
 
-Execute os scripts **nessa ordem** a partir da pasta `scripts/data_processing/`:
-
-```bash
-cd scripts/data_processing
-
-# 1. Divide TEs em regiões estruturais (5', centro, 3')
-python dividir_tes_regioes.py
-
-# 2. Balanceia volume em pares de base (TE ≈ Controle em pb)
-python balancear_volume_te.py
-
-# 3. Extrai k-mers e calcula frequências relativas bidirecionais
-python subtracao_grafos_v3.py
-
-# 4. Analisa prevalência dos top k-mers por sequência
-python analisar_prevalencia_kmers.py
-
-# 5. Teste Exato de Fisher + correção FDR Benjamini-Hochberg
-python teste_fisher_fdr.py
-```
-
-Em seguida, para a etapa de ML:
-
-```bash
-cd ../machine_learning
-python comparacao_manual_vs_deep.py
-```
-
----
-
-## BALANCEAMENTO — Documentação Crítica
-
-> **Este é o ponto metodológico mais importante do projeto.**  
-> Há **dois tipos de desbalanceamento** com causas e correções distintas.
-> Aplicar a correção errada na etapa errada invalida os resultados.
-
-### Tipo 1 — Desbalanceamento por volume de nucleotídeos (pares de base)
-
-**Causa:** TEs compõem 93% do genoma. O arquivo FASTA bruto de TEs tem muito mais pb do que o de Controle. Qualquer k-mer parece mais frequente em TEs simplesmente por haver mais DNA — mesmo sem enriquecimento biológico real.
-
-**Onde ocorre:** na comparação de frequências de k-mers.
-
-**Correção:**
-- `balancear_volume_te.py` → subsamplea sequências de TE até igualar o volume em pb ao Controle
-- `subtracao_grafos_v3.py` → usa frequência relativa (freq/total_kmers) em vez de contagem absoluta
-
-**Resultado após correção:**
-
-| Grupo    | Sequências | Volume (pb)  |
-|----------|------------|--------------|
-| TE       | 5.871      | ≈ 580 Mb     |
-| Controle | 15.288     | ≈ 580 Mb     |
-| **Razão**| **1 : 2,6**| **1 : 1** ✅ |
-
-**Afeta:** `subtracao_grafos_v3.py` e `teste_fisher_fdr.py`  
-**Não afeta:** etapa de ML (corrigida separadamente, veja abaixo)
-
----
-
-### Tipo 2 — Desbalanceamento por contagem de sequências
-
-**Causa:** Sequências de TE são muito mais longas (retrotransposons Gypsy > 10 kb) do que genes de Controle. O mesmo volume em pb resulta em muito menos sequências de TE. Após o balanceamento por pb, a razão de sequências é **1:2,6** (5.871 TE vs 15.288 Ctrl).
-
-**Onde ocorre:** no treinamento de modelos de ML. Cada sequência é um **exemplo de treinamento** — o modelo não sabe que uma sequência de TE é mais longa.
-
-**Sintoma observado:** sem correção, o Random Forest apresentou recall de TEs de apenas **31,7%** — classificando 802 de 1.174 TEs como Controle.
-
-**Correção:** `comparacao_manual_vs_deep.py` → subsamplea aleatoriamente o Controle para igualar ao número de sequências de TE (undersampling, semente=42):
-
-| Grupo    | Antes        | Depois (ML)  |
-|----------|--------------|--------------|
-| TE       | 5.871        | 5.871        |
-| Controle | 15.288       | 5.871 ✅     |
-| **Razão**| **1 : 2,6** ❌| **1 : 1** ✅ |
-
-**Afeta:** exclusivamente `comparacao_manual_vs_deep.py`  
-**Não afeta:** k-mers e Fisher (para eles, a correção correta é por volume, não por contagem)
-
----
-
-### Resumo: qual correção em qual etapa
-
-| Etapa                   | Correção correta              | Script responsável               |
-|-------------------------|-------------------------------|----------------------------------|
-| Extração de k-mers      | Por volume em pb              | `balancear_volume_te.py` + `subtracao_grafos_v3.py` |
-| Teste Exato de Fisher   | Por volume em pb (herdado)    | `teste_fisher_fdr.py`            |
-| Random Forest           | Por contagem de sequências    | `comparacao_manual_vs_deep.py`   |
-| CNN 1D                  | Por contagem de sequências    | `comparacao_manual_vs_deep.py`   |
-
----
-
-## Descrição dos Scripts
-
-### `dividir_tes_regioes.py`
-Divide cada sequência de TE em três regiões de tamanho proporcional: 5' (cabeça), central (meio) e 3' (fim). Sequências menores que 300 pb são descartadas.
-
-**Motivação biológica:** LTRs e TIRs localizam-se nas extremidades dos TEs (mais conservados, reconhecidos pela maquinaria de transposição). O corpo central contém genes funcionais (gag, pol, integrase) e é mais variável.
-
----
-
-### `balancear_volume_te.py`
-Seleciona um subconjunto de sequências de TE de modo que o volume total em pares de base seja igual ao do arquivo de Controle. Usa semente fixa (42) para reprodutibilidade.
-
-> **Atenção:** este script balanceia **volume em pb**, não número de sequências.
-> O desbalanceamento por contagem de sequências é corrigido separadamente
-> em `comparacao_manual_vs_deep.py`, exclusivamente para a etapa de ML.
-
----
-
-### `subtracao_grafos_v3.py`
-Extrai k-mers (k=15, janela deslizante step=1) e calcula frequências relativas bidirecionais:
-- `delta_TE > 0` → k-mer enriquecido em TEs
-- `delta_Ctrl > 0` → k-mer enriquecido no Controle
-
-**Saídas:** planilha XLSX com 3 abas (top TE, top Ctrl, completo) + gráficos.
-
-**Parâmetros ajustáveis em `main()`:**
-```python
-K_TAMANHOS = [15]
-PASSO = 1
-FREQ_MINIMA = 5   # descarta k-mers com menos de 5 ocorrências absolutas
-TOP_N = 15
-```
-
----
-
-### `analisar_prevalencia_kmers.py`
-Para os top k-mers selecionados, calcula:
-- **n_seqs**: número de sequências distintas onde o k-mer ocorre
-- **c_max**: contagem máxima em uma única sequência
-- **γ** = c_max / c_total × 100%: percentual de concentração
-
-K-mers com γ baixo e n_seqs alto são candidatos a assinaturas estruturais genuínas (≠ expansões locais em tandem).
-
----
-
-### `teste_fisher_fdr.py`
-Aplica o Teste Exato de Fisher bidirecional a cada k-mer e corrige os p-valores pelo método Benjamini-Hochberg (FDR). Define **candidatos fortes** como k-mers com:
-- p-valor ajustado ≤ 0,05
-- diversidade simbólica ≥ 3 (mínimo de 3 nucleotídeos distintos — filtra homopolímeros)
-
-**Saídas:**
-- `teste_fisher_resultados.csv`: todos os k-mers com p-valores
-- `teste_fisher_candidatos_fortes.csv`: apenas os candidatos fortes
-
----
-
-### `comparacao_manual_vs_deep.py`
-Pipeline comparativa de ML. Treina em paralelo:
-
-1. **Random Forest** com os top `TOP_KMERS` (padrão: 5.000) k-mers candidatos fortes como features
-2. **CNN 1D** com as sequências brutas de DNA codificadas numericamente (autofeaturization)
-
-**Correção de balanceamento por contagem de sequências aplicada aqui** (veja seção de Balanceamento acima).
-
-**Parâmetros ajustáveis:**
-```python
-TOP_KMERS = 5_000    # número de k-mers para o Random Forest
-MAX_LEN_DNA = 2_000  # comprimento fixo para a CNN (trunca/padding)
-```
-
-> **Memória:** cada 1.000 k-mers adicionais ≈ +80 MB de RAM.
-> Aumente `TOP_KMERS` gradualmente se tiver memória disponível.
-
----
-
-## 📈 Resultados Obtidos
-
-### Pipeline de k-mers (Fisher)
-
-| Métrica                          | Valor       |
-|----------------------------------|-------------|
-| K-mers únicos extraídos          | 620.481     |
-| Significativos (p ajustado ≤ 5%) | 433.725     |
-| Candidatos fortes (div. ≥ 3)     | 426.609     |
-| Top motivo discriminativo        | `TGCTAGCAAGTCCCT` (cluster TIR-like) |
-| Segundo motivo                   | `TTTTATGTGCCCCA` (possível LTR) |
-
-### Classificação Supervisionada (após balanceamento 1:1)
-
-| Métrica    | Random Forest | CNN 1D |
-|------------|--------------|--------|
-| Acurácia   | *em execução* | *pendente* |
-| Precisão   | *em execução* | *pendente* |
-| Recall     | *em execução* | *pendente* |
-| F1-Score   | *em execução* | *pendente* |
-| ROC-AUC    | *em execução* | *pendente* |
-
-*(Atualizar após execução com balanceamento 1:1 corrigido)*
-
----
-
-## Contexto Biológico
-
-- **Organismo:** *Phakopsora pachyrhizi* (ferrugem asiática da soja)
-- **Isolado:** K8108
-- **Genoma:** ~1,25 Gb, ~93% TEs
-- **Anotação de referência:** REPET/TEdenovo + LTRharvest (Marcelino-Guimarães et al., 2023)
-- **TEs dominantes:** Retrotransposons LTR Gypsy (43% do genoma total) e transposons TIR
-
-> **Nota:** Os dados de TE não constituem *ground truth* experimental — são anotações
-> de outro pipeline preditivo. Esta pesquisa realiza uma **auditoria algorítmica**
-> dessas predições, não um classificador novo.
-
----
-
-## Referências Principais
-
-- Gupta et al. / Marcelino-Guimarães et al. (2023). *Nature Communications*, 14, 1835.
-- Benjamini & Hochberg (1995). *Journal of the Royal Statistical Society*, 57(1), 289–300.
-- Breiman (2001). *Machine Learning*, 45(1), 5–32.
-- Fisher (1935). *The Design of Experiments*.
-- Pedregosa et al. (2011). *Journal of Machine Learning Research*, 12, 2825–2830.
-- Yan et al. (2020). *Bioinformatics* — DeepTE.
-
----
-
-## Problemas Conhecidos e Soluções
-
-### `ArrayMemoryError: Unable to allocate X GiB`
-Reduza `TOP_KMERS` em `comparacao_manual_vs_deep.py`:
-```python
-TOP_KMERS = 2_000  # valor menor usa menos memória
-```
-
-### Recall de TEs muito baixo (~31%) no Random Forest
-Verifique se o balanceamento por contagem de sequências está ativo.
-O script atual aplica undersampling automático — confirme que está usando
-a versão mais recente de `comparacao_manual_vs_deep.py`.
-
-### `UnicodeDecodeError` ao instalar requirements
-Use o arquivo `requirements_ml_comparison_WINDOWS.txt` (sem emojis/acentos):
-```bash
-pip install -r requirements_ml_comparison_WINDOWS.txt
-```
-
----
-
-*Última atualização: julho de 2026*
+Os dados genômicos do isolado K8108 pertencem aos provedores e não são distribuídos aqui (`dados_originais/` e `dados_limpos/` ficam fora do controle de versão).

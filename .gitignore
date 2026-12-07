@@ -1,22 +1,23 @@
-#ignora arquivos genômicos e de dados pesados
+dados_originais/
+dados_limpos/
+outputs/
 *.fa
 *.fna
+*.faa
+*.gbff
+*.gff
 *.fasta
-*.csv
-*.tsv
-dados_originais/
-dados/
+*.zip
 
-#ignora ambientes virtuais Python
-venv/
-env/
-.venv/
+resultados/excel/
+resultados/csv/*.csv
 
-#ignora caches do Jupyter Notebook e Python
-.ipynb_checkpoints/
+_LIXO_REVISAR_testes_fora_da_tese/
+
 __pycache__/
 *.pyc
-
-#ignora arquivos do sistema operacional
+venv/
+.venv/
+.ipynb_checkpoints/
 .DS_Store
 Thumbs.db

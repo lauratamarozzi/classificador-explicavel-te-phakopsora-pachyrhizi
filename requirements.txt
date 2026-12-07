@@ -1,0 +1,10 @@
+biopython
+numpy
+pandas
+scipy
+scikit-learn==1.7.2
+matplotlib
+openpyxl
+rich
+tqdm
+shap

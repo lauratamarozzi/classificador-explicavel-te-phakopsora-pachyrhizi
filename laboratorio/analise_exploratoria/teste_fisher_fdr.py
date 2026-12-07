@@ -259,7 +259,7 @@ def main():
         on="kmer", how="left"
     )
 
-    df_resultado = df_resultado.sort_values("p_value_ajustado")
+    df_resultado = df_resultado.sort_values("p_value_ajustado", kind="stable")
 
     MIN_DIVERSIDADE = 3
     df_resultado["candidato_forte"] = (
@@ -300,7 +300,7 @@ def main():
 
     output_csv_fortes = os.path.join(pasta_csv, "teste_fisher_candidatos_fortes.csv")
     df_resultado[df_resultado["candidato_forte"]].sort_values(
-        "delta_TE", ascending=False
+        "delta_TE", ascending=False, kind="stable"
     ).to_csv(output_csv_fortes, index=False)
     log.info(f"  CSV de candidatos fortes salvo: {output_csv_fortes}")
 

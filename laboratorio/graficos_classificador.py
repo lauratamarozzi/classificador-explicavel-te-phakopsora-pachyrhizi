@@ -10,11 +10,9 @@ import pandas as pd
 from laboratorio.common import CLASSIFICADORES_DIR
 
 NOME_EXPERIMENTO = {
-    "intra_k8108":       "K8108\n(intra-espécie, fungo)",
-    "intra_k8108_teste": "K8108 — Teste\n(intra-espécie)",
-    "intra_k8108_validacao": "K8108 — Validação\n(intra-espécie)",
-    "cross_soja":        "Soja\n(cross-espécie)",
-    "cross_panteon":     "PanTEon-Fungo\n(cross-espécie)",
+    "k8108":           "K8108",
+    "k8108_teste":     "K8108 (teste)",
+    "k8108_validacao": "K8108 (validação)",
 }
 
 LABEL_CLASSE = {

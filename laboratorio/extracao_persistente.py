@@ -84,8 +84,7 @@ def ajustar_e_extrair_treino(
     with open(pasta_modelos / KMERS_FILENAME, "w") as f:
         json.dump(target_kmers, f, indent=2)
 
-    print(f">>> Background (F6) e k-mers (F7) SALVOS em {pasta_modelos} - "
-          f"serao reaplicados (sem recalcular) em qualquer dataset novo.")
+    print(f">>> Background (F6) e k-mers (F7) salvos em {pasta_modelos}")
 
     extratores = _montar_extratores(bg_model, target_kmers)
 
@@ -94,24 +93,5 @@ def ajustar_e_extrair_treino(
         linhas.append(_extrair_uma_sequencia(record, True, extratores))
     for record in tqdm(ctrl_leftover, desc="Treino K8108 - Controle", unit="seq"):
         linhas.append(_extrair_uma_sequencia(record, False, extratores))
-
-    return pd.DataFrame(linhas)
-
-
-def aplicar_background_salvo(
-    tes_sequences: List[SeqRecord],
-    pasta_modelos: Path,
-) -> pd.DataFrame:
-    bg_model = MarkovBackgroundModel()
-    bg_model.load(str(pasta_modelos / MARKOV_FILENAME))
-
-    with open(pasta_modelos / KMERS_FILENAME) as f:
-        target_kmers = json.load(f)
-
-    extratores = _montar_extratores(bg_model, target_kmers)
-
-    linhas = []
-    for record in tqdm(tes_sequences, desc="Aplicando background salvo (sem controle)", unit="seq"):
-        linhas.append(_extrair_uma_sequencia(record, True, extratores))
 
     return pd.DataFrame(linhas)

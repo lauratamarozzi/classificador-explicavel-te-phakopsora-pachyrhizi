@@ -21,8 +21,6 @@ from laboratorio.graficos_classificador import gerar_graficos
 
 NOME_MODELO = "random_forest"
 
-DATASETS_CROSS_ESPECIE = ["soja", "panteon"]
-
 
 def treinar_rf(X_train, y_train, seed: int) -> RandomForestClassifier:
     clf = RandomForestClassifier(
@@ -45,28 +43,13 @@ def rodar_uma_repeticao(rodada_dir: Path, run_id: str, rodada: int, seed: int) -
     for conjunto, X_c, y_c in [("validacao", X_val, y_val), ("teste", X_te, y_te)]:
         pred = clf.predict(X_c)
         proba = clf.predict_proba(X_c)[:, 1]
-        r = avaliar(f"intra_k8108 ({conjunto})", y_c, pred, proba)
-        r.update(experimento="intra_k8108", conjunto=conjunto, rodada=rodada)
+        r = avaliar(f"k8108 ({conjunto})", y_c, pred, proba)
+        r.update(experimento="k8108", conjunto=conjunto, rodada=rodada)
         rows.append(r)
-        salvar_matriz_confusao(NOME_MODELO, run_id, f"intra_k8108_{conjunto}", y_c, pred, subpasta)
+        salvar_matriz_confusao(NOME_MODELO, run_id, f"k8108_{conjunto}", y_c, pred, subpasta)
 
-    salvar_importancias(NOME_MODELO, run_id, "intra_k8108", X_tr.columns, clf.feature_importances_, subpasta)
-    salvar_shap_summary(NOME_MODELO, run_id, "intra_k8108", clf, X_te, subpasta, seed)
-
-    for dataset_nome in DATASETS_CROSS_ESPECIE:
-        caminho = rodada_dir / f"features_{dataset_nome}.csv"
-        if not caminho.exists():
-            continue
-        df_cross = carregar_features(f"features_{dataset_nome}.csv", rodada_dir)
-        X_cross = df_cross.drop(columns=["target"])
-        y_cross = df_cross["target"]
-
-        pred = clf.predict(X_cross)
-        proba = clf.predict_proba(X_cross)[:, 1]
-        r = avaliar(f"cross_{dataset_nome}", y_cross, pred, proba)
-        r.update(experimento=f"cross_{dataset_nome}", conjunto="teste", rodada=rodada)
-        rows.append(r)
-        salvar_matriz_confusao(NOME_MODELO, run_id, f"cross_{dataset_nome}", y_cross, pred, subpasta)
+    salvar_importancias(NOME_MODELO, run_id, "k8108", X_tr.columns, clf.feature_importances_, subpasta)
+    salvar_shap_summary(NOME_MODELO, run_id, "k8108", clf, X_te, subpasta, seed)
 
     salvar_metricas(NOME_MODELO, run_id, rows, subpasta)
     return rows

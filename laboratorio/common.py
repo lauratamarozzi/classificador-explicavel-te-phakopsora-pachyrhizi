@@ -73,20 +73,6 @@ def split_treino_teste_validacao(df: pd.DataFrame, seed: int):
 
 def avaliar(nome_experimento: str, y_true, y_pred, y_proba=None) -> dict:
     row = {"experimento": nome_experimento, "n": len(y_true)}
-    classes_presentes = set(y_true)
-
-    if len(classes_presentes) < 2:
-        row["balanced_accuracy"] = float("nan")
-        row["precision_te"] = float("nan")
-        row["recall_te"] = recall_score(y_true, y_pred, zero_division=0)
-        row["f1_te"] = float("nan")
-        row["roc_auc"] = float("nan")
-        row["obs"] = "sem classe negativa (background reaplicado) - so recall_te e valido"
-        print(
-            f"    {nome_experimento:<30s} [sem negativo] recall_TE={row['recall_te']:.4f}"
-        )
-        return row
-
     row["balanced_accuracy"] = balanced_accuracy_score(y_true, y_pred)
     row["precision_te"] = precision_score(y_true, y_pred, zero_division=0)
     row["recall_te"] = recall_score(y_true, y_pred, zero_division=0)

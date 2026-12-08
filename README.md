@@ -18,6 +18,7 @@ Os scripts ficam em `laboratorio/` e seguem a ordem da Tabela 4 do TCC.
 | 4 | `analise_exploratoria/subtracao_grafos_v3.py` | Subtração bidirecional de frequências relativas de k-mers (k=15) |
 | 5 | `analise_exploratoria/analisar_prevalencia_kmers.py` | Prevalência de k-mers de interesse nos TEs |
 | 6 | `analise_exploratoria/teste_fisher_fdr.py` | Teste exato de Fisher com FDR de Benjamini-Hochberg |
+| Geno-FE | [Geno-FE](https://github.com/eppou/Geno-FE) (repositório de Marcos Vinicius Pretti Dias) | Gera a matriz de atributos (301 atributos em 7 famílias) usada nas etapas 7 e 8; repositório independente, fora deste |
 | 7 | `extracao_persistente.py` | Extração de atributos com background e k-mers persistidos |
 | 8 | `classificador_random_forest.py` | Random Forest, 300 árvores, `class_weight="balanced"`, divisão 70/15/15, seeds 42 a 46 |
 
@@ -57,7 +58,7 @@ python laboratorio/analise_exploratoria/teste_fisher_fdr.py
 
 Os arquivos de entrada esperados são `dados_originais/K8108_TEs_anotados.fa` e `dados_originais/K8108_nao_TEs_genes.fna`.
 
-As etapas 7 e 8 dependem do Geno-FE (Marcos Vinicius Pretti Dias), que não faz parte deste repositório.
+As etapas 7 e 8 dependem do [Geno-FE](https://github.com/eppou/Geno-FE) (Marcos Vinicius Pretti Dias), que não faz parte deste repositório.
 Para executá-las, copie a pasta `laboratorio/` para a raiz do Geno-FE (onde estão `core/`, `background/` e `layers/`), gere as features com `core/run_pipeline.py` e rode `python laboratorio/classificador_random_forest.py`.
 
 ## Reprodutibilidade
